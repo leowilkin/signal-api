@@ -67,7 +67,15 @@ export class PollingService {
       }
     } catch (err) {
       this.consecutiveErrors++;
-      this.logger.error({ err, consecutiveErrors: this.consecutiveErrors }, "Polling error");
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      
+      if (errorMessage.includes("not registered")) {
+        if (this.consecutiveErrors === 1 || this.consecutiveErrors % 60 === 0) {
+          this.logger.warn("Signal account not registered. Link your account via /v1/admin/link");
+        }
+      } else {
+        this.logger.error({ err, consecutiveErrors: this.consecutiveErrors }, "Polling error");
+      }
     } finally {
       this.isPolling = false;
     }
